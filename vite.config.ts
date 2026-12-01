@@ -31,6 +31,7 @@ export default defineConfig({
     },
   ],
   build: {
+    license: { fileName: 'LICENSES/dependencies.md' },
     assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
     rolldownOptions: {
       output: {

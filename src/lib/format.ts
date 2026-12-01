@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SEL
  */
 
-import i18n from '@/i18n';
+import i18n, { isChineseUI } from '@/i18n';
 import { SIZE_UNITS } from '@/lib/durationFormat';
 import {
   MINUTES_PER_DAY,
@@ -21,6 +21,7 @@ export type DateInput = string | number | Date;
 export function getFormatLocale(): string {
   const { locale } = useAccountStore.getState();
   if (locale && locale !== DEFAULT_LOCALE) return locale;
+  if (isChineseUI()) return 'zh-CN';
   const nav = typeof navigator !== 'undefined' ? (navigator.languages ?? [navigator.language]) : [];
   return nav[0] || DEFAULT_LOCALE;
 }

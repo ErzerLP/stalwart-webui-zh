@@ -137,7 +137,7 @@ function SectionSwitcher({ layouts, activeSection }: { layouts: Layout[]; active
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={target.name}
+                aria-label={target.displayName ?? target.name}
                 aria-pressed={isActive}
                 onClick={() => {
                   setActiveSection(target.name);
@@ -152,7 +152,7 @@ function SectionSwitcher({ layouts, activeSection }: { layouts: Layout[]; active
                 <DynamicIcon name={target.icon} className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="top">{target.name}</TooltipContent>
+            <TooltipContent side="top">{target.displayName ?? target.name}</TooltipContent>
           </Tooltip>
         );
       })}
@@ -205,7 +205,7 @@ export function Sidebar() {
           {t('enterprise.featureHint', 'Enterprise feature')}
         </span>
         <div className="flex-1 overflow-y-auto py-2.5 [scrollbar-width:thin]">
-          <nav aria-label={layout.name} className="flex flex-col gap-0.5 px-2.5">
+          <nav aria-label={layout.displayName ?? layout.name} className="flex flex-col gap-0.5 px-2.5">
             <SidebarNavContext value={nav}>
               <NavNodes nodes={nodes} depth={0} />
             </SidebarNavContext>

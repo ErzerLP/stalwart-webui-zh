@@ -23,3 +23,6 @@ scripts/
 !.vscode/
 .vscode/*
 !.vscode/extensions.json
+
+# Python translation and release checks
+__pycache__/

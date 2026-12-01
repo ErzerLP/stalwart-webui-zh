@@ -1,0 +1,54 @@
+name: 校验中文版
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      revision:
+        required: true
+        type: string
+      parents:
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+      - name: 确认合并预览的两个父提交
+        if: inputs.parents != ''
+        env:
+          EXPECTED: ${{ inputs.parents }}
+        run: test "$(git show --no-patch --format=%P HEAD)" = "$EXPECTED"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - name: 验证译文和版本
+        run: bash tools/sync/check.sh 2>&1 | tee "$RUNNER_TEMP/zh-report.txt"
+        shell: bash
+      - name: 保存待处理词条
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: translation-review
+          path: ${{ runner.temp }}/zh-report.txt
+          if-no-files-found: ignore
+      - run: npm ci
+      - name: 回归测试
+        run: bash tools/sync/test.sh
+      - name: 构建社区版
+        run: bash tools/build-community.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: community-bundle
+          path: .ignore/webui.zip
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

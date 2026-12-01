@@ -53,6 +53,7 @@ function walkLayouts(schema: Schema): { viewToSection: Record<string, string>; l
 
   for (const layout of schema.layouts) {
     const sectionName = layout.name;
+    const caption = layout.displayName ?? sectionName;
     for (const item of layout.items) {
       if ('link' in item) {
         if (!(item.link.viewName in viewToSection)) {
@@ -63,11 +64,11 @@ function walkLayouts(schema: Schema): { viewToSection: Record<string, string>; l
           type: 'link',
           viewName: item.link.viewName,
           section: sectionName,
-          breadcrumb: `${sectionName} > ${item.link.name}`,
+          breadcrumb: `${caption} > ${item.link.name}`,
           icon: item.link.icon,
         });
       } else if ('container' in item) {
-        visit(item.container.items, sectionName, `${sectionName} > ${item.container.name}`);
+        visit(item.container.items, sectionName, `${caption} > ${item.container.name}`);
       }
     }
   }
@@ -81,6 +82,7 @@ function buildSearchIndex(
   linkEntries: SearchIndexEntry[],
 ): SearchIndexEntry[] {
   const entries: SearchIndexEntry[] = [...linkEntries];
+  const captions = new Map(schema.layouts.map((layout) => [layout.name, layout.displayName ?? layout.name]));
 
   function displayNameFor(viewName: string): string {
     const obj = schema.objects[viewName];
@@ -118,7 +120,7 @@ function buildSearchIndex(
         type: 'link',
         viewName,
         section,
-        breadcrumb: `${section} > ${display}`,
+        breadcrumb: `${captions.get(section) ?? section} > ${display}`,
         objectType: obj.type,
       });
     }
@@ -138,7 +140,9 @@ function buildSearchIndex(
           type: 'form',
           viewName,
           section,
-          breadcrumb: section ? `${section} > ${display} > ${formSection.title}` : `${display} > ${formSection.title}`,
+          breadcrumb: section
+            ? `${captions.get(section) ?? section} > ${display} > ${formSection.title}`
+            : `${display} > ${formSection.title}`,
         });
       }
 
@@ -152,7 +156,9 @@ function buildSearchIndex(
           type: 'field',
           viewName,
           section,
-          breadcrumb: section ? `${section} > ${display} > ${field.label}` : `${display} > ${field.label}`,
+          breadcrumb: section
+            ? `${captions.get(section) ?? section} > ${display} > ${field.label}`
+            : `${display} > ${field.label}`,
           keywords,
         });
       }

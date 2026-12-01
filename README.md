@@ -1,3 +1,7 @@
+# Stalwart WebUI 简体中文版
+
+[中文安装说明、下载地址及同步维护指南](README.zh-CN.md) · [中文社区版 Releases](https://github.com/ErzerLP/stalwart-webui-zh/releases)
+
 <p align="center">
     <a href="https://stalw.art">
     <img src="./img/logo-red.svg" height="150">

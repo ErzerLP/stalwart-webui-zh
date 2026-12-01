@@ -8,6 +8,8 @@ import * as React from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DayPicker, getDefaultClassNames, type DayButton } from '@daypicker/react';
 
+import { zhCN } from '@daypicker/react/locale/zh-CN';
+import { isChineseUI } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 
@@ -27,6 +29,7 @@ function Calendar({
 
   return (
     <DayPicker
+      locale={isChineseUI() ? zhCN : undefined}
       showOutsideDays={showOutsideDays}
       className={cn(
         'group/calendar bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=popover-content]_&]:bg-transparent',
@@ -36,7 +39,7 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString('default', { month: 'short' }),
+        formatMonthDropdown: (date) => date.toLocaleString(isChineseUI() ? 'zh-CN' : 'en', { month: 'short' }),
         ...formatters,
       }}
       classNames={{

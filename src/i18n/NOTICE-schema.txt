@@ -1,0 +1,12 @@
+简体中文 schema 词典（schema-zh-CN.json）
+
+上游英文原文：Stalwart Labs LLC，stalwartlabs/stalwart v1.2.2，
+resources/schema/schema_oss.json.gz（社区版 schema）。
+https://github.com/stalwartlabs/stalwart/tree/v1.2.2/resources/schema
+
+中文译文主要取自 wood / woodchen-ink 和该项目贡献者的简体中文词典，
+按原项目提供的 AGPL-3.0 分支使用，许可证全文见 LICENSES/AGPL-3.0-only.txt。
+https://github.com/woodchen-ink/stalwart-webui-zh/blob/9c1961723fb80f569a2fa9d800dcb5ff766ef596/src/i18n/zh-schema.json
+
+本版修改（2026-12-01）：筛选当前社区版使用的词条，添加表单映射键和值列、
+占位提示、协议示例等缺失条目；域名、路径等可复制的示例值保留原样。

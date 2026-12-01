@@ -1,0 +1,94 @@
+name: 跟随官方正式版
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+concurrency:
+  group: sync-official-releases
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      repair_release: ${{ steps.sync.outputs.repair_release }}
+      pr: ${{ steps.sync.outputs.pr }}
+      base: ${{ steps.sync.outputs.base }}
+      head: ${{ steps.sync.outputs.head }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - id: sync
+        run: bash tools/sync/prepare.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+  repair:
+    needs: prepare
+    if: needs.prepare.outputs.repair_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: 重试尚未完成的发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run build.yml --ref main
+  verify:
+    needs: prepare
+    if: needs.prepare.outputs.pr != ''
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+    with:
+      parents: ${{ needs.prepare.outputs.base }} ${{ needs.prepare.outputs.head }}
+      revision: refs/pull/${{ needs.prepare.outputs.pr }}/merge
+  report:
+    needs: [prepare, verify]
+    if: failure() && needs.prepare.outputs.pr != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      actions: read
+    steps:
+      - name: 将校验结果贴回 PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ needs.prepare.outputs.pr }}
+        run: |
+          report="$RUNNER_TEMP/comment"
+          echo "自动合并已暂停。[检查日志]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)" > "$report"
+          if gh run download "$GITHUB_RUN_ID" --name translation-review --dir "$RUNNER_TEMP/review"; then
+            echo '~~~text' >> "$report"
+            head -c 10000 "$RUNNER_TEMP/review/zh-report.txt" >> "$report"
+            printf '\n~~~\n' >> "$report"
+          fi
+          gh pr comment "$PR" --body-file "$report" --edit-last --create-if-none
+  merge:
+    needs: [prepare, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ needs.prepare.outputs.pr }}
+      BASE: ${{ needs.prepare.outputs.base }}
+      HEAD_SHA: ${{ needs.prepare.outputs.head }}
+    steps:
+      - name: 仅合并已检查的版本并触发发布
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$BASE"
+          gh api --method PUT "repos/$GH_REPO/pulls/$PR/merge" -f sha="$HEAD_SHA" -f merge_method=merge --jq '.merged' | grep -qx true
+          # GITHUB_TOKEN 的合并不会触发 push 工作流，须明确调度。
+          gh workflow run build.yml --ref main

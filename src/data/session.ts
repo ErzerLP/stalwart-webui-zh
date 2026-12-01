@@ -16,7 +16,8 @@ import {
 import { useAuthStore, type AccountInfo } from '@/stores/authStore';
 import { useSchemaStore } from '@/stores/schemaStore';
 import { useAccountStore } from '@/stores/accountStore';
-import { setLocale } from '@/i18n';
+import { isChineseUI } from '@/i18n';
+import { localizeSchema } from '@/i18n/schema';
 
 export interface SessionInfo {
   accounts: Record<string, AccountInfo>;
@@ -52,19 +53,24 @@ export function parseSession(session: JmapSession): SessionInfo {
 }
 
 export async function initializeSession(signal?: AbortSignal): Promise<true> {
-  const [session, schema, account] = await Promise.all([
+  const [session, schema, account, translations] = await Promise.all([
     fetchSession(signal),
     fetchSchema(signal),
     fetchAccountInfo(signal),
+    isChineseUI() ? import('@/i18n/schema-zh-CN.json').then((module) => module.default) : null,
   ]);
   const info = parseSession(session);
 
   useAuthStore
     .getState()
     .setSession(info.accounts, info.primaryAccountId, info.apiUrl, info.maxObjectsInGet, info.maxObjectsInSet);
-  useSchemaStore.getState().setSchema(schema);
+  if (translations) {
+    const dict: Record<string, string> = translations;
+    useSchemaStore.getState().setSchema(localizeSchema(schema, (en) => (Object.hasOwn(dict, en) ? dict[en] : en)));
+  } else {
+    useSchemaStore.getState().setSchema(schema);
+  }
   useAccountStore.getState().setAccountInfo(account.permissions, account.edition, account.locale);
-  setLocale(account.locale);
   return true;
 }
 

@@ -97,6 +97,9 @@ export default function LoginPage() {
           </Button>
         </form>
       </div>
+      <a href="community-source.tar.gz" download className="relative mt-4 text-xs text-muted-foreground underline">
+        {t('sourceCode', 'Source code')}
+      </a>
     </div>
   );
 }

@@ -356,6 +356,7 @@ export interface FormField {
 
 export interface Layout {
   name: string;
+  displayName?: string;
   icon: string;
   items: LayoutItem[];
 }

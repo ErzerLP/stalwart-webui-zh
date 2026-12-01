@@ -61,7 +61,8 @@ export default function AdminPanel() {
   const searchIndex = useSchemaStore((s) => s.searchIndex);
   const pageTitle = useMemo(() => {
     if (!section) return t('dashboard.title', 'Dashboard');
-    if (!viewName) return section;
+    const sectionCaption = schema?.layouts.find((layout) => layout.name === section)?.displayName ?? section;
+    if (!viewName) return sectionCaption;
     let label: string | undefined;
     // SPDX-SnippetBegin
     // SPDX-FileCopyrightText: 2020 Stalwart Labs LLC <hello@stalw.art>
@@ -83,7 +84,7 @@ export default function AdminPanel() {
     }
     const name = label ?? friendlyName(viewName);
     const title = id === 'new' ? t('form.createTitle', 'Create {{name}}', { name }) : name;
-    return `${title} · ${section}`;
+    return `${title} · ${sectionCaption}`;
   }, [section, viewName, id, searchIndex, schema, t]);
 
   useDocumentTitle(pageTitle);
