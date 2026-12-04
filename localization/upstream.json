@@ -1,4 +1,10 @@
 {
-  "webui": {"tag": "v2.1.2", "sha": "51f47f0f81484d49942a82525b5ba99bb7cce867"},
-  "server": {"tag": "v1.2.2", "sha": "9944df8083af24022c64d586dd6ac949781ad6e2"}
+  "webui": {
+    "tag": "v2.1.3",
+    "sha": "792530ab3c071ca6463159337684a55305d99866"
+  },
+  "server": {
+    "tag": "v1.2.3",
+    "sha": "a0b3c630c1dab5b43ab83e9c64246b3bc1b9850e"
+  }
 }
