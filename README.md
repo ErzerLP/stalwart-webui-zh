@@ -50,9 +50,77 @@ bash tools/sync/test.sh    # 运行回归测试、类型检查和 ESLint
 bash build.sh              # 生成可供 Stalwart 加载的 .ignore/webui.zip
 ```
 
+<<<<<<< ours
 本地调试可在 `.env.development.local` 中将 `VITE_API_BASE_URL` 指向测试服务器，再运行 `npm run dev`。如果你也 fork 了本仓库，需要在 GitHub 启用 Actions，并在 **Settings → Actions → General → Workflow permissions** 中允许工作流创建 PR，才能自动同步。
 
 ## 来源与许可
+=======
+| Variable | Description |
+|---|---|
+| `VITE_API_BASE_URL` | URL of the Stalwart server. Used for all API requests during development. In production builds (when empty or unset) requests are relative to the current origin. |
+| `VITE_ACCESS_TOKEN` | When set, skips the OAuth flow entirely and uses this token for all requests. Useful for local development and testing. |
+| `VITE_OAUTH_SCOPES` | Optional OAuth scopes. Omitted from the authorization request when empty. |
+
+### OAuth client ID
+
+The OAuth 2.0 client ID is not a build-time setting. It is read at runtime from a meta tag in `index.html`:
+
+```html
+<meta name="oauth-client-id" content="" />
+```
+
+The server rewrites the `content` attribute when it serves the page, so a single build works for any deployment. When no
+client ID is configured the attribute is left empty and the panel falls back to `stalwart-webui`.
+
+### Bypassing OAuth for development
+
+Set `VITE_ACCESS_TOKEN` to a valid bearer token to skip the login page and go straight to the admin panel. You can obtain a token from the Stalwart server's token endpoint or use an API key:
+
+```
+VITE_ACCESS_TOKEN=your-bearer-token-here
+```
+
+### Running the dev server
+
+```
+npm run dev
+```
+
+This starts Vite's development server with hot module replacement, typically at `http://localhost:5173`.
+
+## Testing
+
+Unit and end-to-end tests are maintained in a separate repository.
+
+## Building for production
+
+```
+npm run build
+```
+
+This runs the TypeScript compiler followed by Vite's production build. Output
+goes to the `dist/` directory.
+
+To preview the production build locally:
+
+```
+npm run preview
+```
+
+## Support
+
+If you are having problems running Stalwart Mail Server, you found a bug or just have a question,
+do not hesitate to reach us on [Github Discussions](https://github.com/stalwartlabs/mail-server/discussions),
+[Reddit](https://www.reddit.com/r/stalwartlabs), [Discord](https://discord.gg/aVQr3jF8jd) or [Matrix](https://matrix.to/#/#stalwart:matrix.org).
+Additionally you may purchase a subscription to obtain priority support from Stalwart Labs S.L.
+
+## License
+
+This project is dual-licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0; as published by the Free Software Foundation) and the **Stalwart Enterprise License 3.0 (SELv3)**:
+
+- The [GNU Affero General Public License v3.0](./LICENSES/AGPL-3.0-only.txt) is a free software license that ensures your freedom to use, modify, and distribute the software, with the condition that any modified versions of the software must also be distributed under the same license. 
+- The [Stalwart Enterprise License 3.0 (SELv3)](https://stalw.art/legal/license) is a proprietary license designed for commercial use. It offers additional features and greater flexibility for businesses that do not wish to comply with the AGPL-3.0 license requirements. 
+>>>>>>> theirs
 
 原版 WebUI 由 Stalwart Labs LLC 开发。中文社区包附带对应源码、依赖锁文件、[AGPL-3.0 许可证](LICENSES/AGPL-3.0-only.txt)及第三方许可说明。服务端界面词典沿用了 woodchen-ink 等贡献者的译文，详见[词典来源与修改记录](src/i18n/NOTICE-schema.txt)。
 
