@@ -6,6 +6,7 @@
 
 import { useMutation, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { jmapKeys } from '@/data/keys';
+import { dependentQueryKeys } from '@/extensions/queries';
 import {
   jmapQueryAll,
   jmapSet,
@@ -49,6 +50,7 @@ export async function invalidateObjectType(client: QueryClient, objectName: stri
       queryKey: objectName.startsWith('x:') ? jmapKeys.all : jmapKeys.type(objectName),
       predicate: (query) => !isListOf(query.queryKey, objectName),
     }),
+    ...dependentQueryKeys(objectName).map((queryKey) => client.invalidateQueries({ queryKey })),
   ]);
 }
 
